@@ -85,9 +85,6 @@ const useStyles = makeStyles({
   },
 });
 
-/**
- * Loads information for an individual from the backend and displays it.
- */
 // Issuing and updating are closed in the API (410, ADR-0020 in gotlandskaninen/stamboken):
 // the dialog points to the same rabbit in the new Stamboken and sends nothing.
 function CertificateMoved({ id }: { id: string }) {
@@ -111,6 +108,9 @@ function CertificateMoved({ id }: { id: string }) {
   );
 }
 
+/**
+ * Loads information for an individual from the backend and displays it.
+ */
 export function IndividualView({ id }: { id: string }) {
   const style = useStyles();
   const { genebanks } = useDataContext();

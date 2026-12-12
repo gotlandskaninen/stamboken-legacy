@@ -27,7 +27,7 @@ import { useDataContext } from "@app/data_context";
 import { IndividualPedigree } from "@app/individual_pedigree";
 import { useUserContext } from "@app/user_context";
 import { IndividualEdit } from "@app/individual_edit";
-import { IndividualCertificate } from "./individual_certificate";
+import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 import { CertificateVerification } from "./certificate_verification";
 import { CertificateDownload } from "./certificate_download";
 import { IndividualSell } from "./individual_sell";
@@ -88,6 +88,29 @@ const useStyles = makeStyles({
 /**
  * Loads information for an individual from the backend and displays it.
  */
+// Issuing and updating are closed in the API (410, ADR-0020 in gotlandskaninen/stamboken):
+// the dialog points to the same rabbit in the new Stamboken and sends nothing.
+function CertificateMoved({ id }: { id: string }) {
+  const { popup } = useMessageContext();
+  return (
+    <>
+      <MovedToNewStamboken
+        href={`https://gotlandskaninen.se/stamboken/individ/${encodeURIComponent(id)}`}
+      >
+        Intyg utfärdas och ändras nu i nya Stamboken.
+      </MovedToNewStamboken>
+      <Button
+        variant="contained"
+        color="primary"
+        style={{ marginTop: "1em" }}
+        onClick={() => popup(<IndividualView id={id} />, `/individual/${id}`)}
+      >
+        Tillbaka
+      </Button>
+    </>
+  );
+}
+
 export function IndividualView({ id }: { id: string }) {
   const style = useStyles();
   const { genebanks } = useDataContext();
@@ -332,7 +355,7 @@ export function IndividualView({ id }: { id: string }) {
                     variant="contained"
                     color="primary"
                     onClick={() =>
-                      popup(<IndividualCertificate id={id} action={"issue"} />)
+                      popup(<CertificateMoved id={id} />)
                     }
                   >
                     Skapa nytt intyg
@@ -389,9 +412,7 @@ export function IndividualView({ id }: { id: string }) {
                       <MenuItem
                         onClick={() => {
                           handleClose();
-                          popup(
-                            <IndividualCertificate id={id} action={"update"} />
-                          );
+                          popup(<CertificateMoved id={id} />);
                         }}
                       >
                         Uppdatera

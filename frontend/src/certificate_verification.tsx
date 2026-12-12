@@ -9,6 +9,9 @@ import { Individual } from "@app/data_context_global";
 import { styles } from "@material-ui/pickers/views/Calendar/Calendar";
 import { useMessageContext } from "@app/message_context";
 
+// build.sh copies the worker into dist/ under this name
+pdfjs.GlobalWorkerOptions.workerSrc = `/pdf.worker-${pdfjs.version}.min.js`;
+
 // Module scope: react-pdf reloads the document when options change identity
 const pdfOptions = { isEvalSupported: false };
 

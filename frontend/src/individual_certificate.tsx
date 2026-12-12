@@ -23,7 +23,6 @@ import { useMessageContext } from "@app/message_context";
 import { Individual, inputVariant, OptionType } from "@app/data_context_global";
 import { CertificateDownload } from "./certificate_download";
 import { FormAction } from "@app/individual_form";
-import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 
 //Styles for the form. A lot similar to the ones in individual_edit.
 //Find a different solution to avoid repetetive code.
@@ -373,29 +372,6 @@ export function IndividualCertificate({
     setNumPages(numPages);
   }
 
-  // Issuing and updating are closed in the API (410, ADR-0020 in gotlandskaninen/stamboken).
-  // The calls above stay, so the API contract tests still match; the dialog only points the way.
-  return (
-    <>
-      <MovedToNewStamboken
-        href={`https://gotlandskaninen.se/stamboken/individ/${encodeURIComponent(id)}`}
-      >
-        Intyg utfärdas och ändras nu i nya Stamboken.
-      </MovedToNewStamboken>
-      <div className={style.paneControls}>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => popup(<IndividualView id={id} />, `/individual/${id}`)}
-        >
-          {"Tillbaka"}
-        </Button>
-      </div>
-    </>
-  );
-
-  // Kept for the contract tests; unreachable on purpose.
-  // eslint-disable-next-line no-unreachable
   return (
     <>
       {!individual ? (

@@ -45,6 +45,7 @@ import { ExpandMore, ExpandLess } from "@material-ui/icons";
 import { get, patch, post } from "./communication";
 import { useBreedingContext } from "./breeding_context";
 import { useUserContext } from "./user_context";
+import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 
 const emptyBreeding: Breeding = {
   id: -1,
@@ -95,6 +96,12 @@ export function BreedingForm({
     user?.canEdit(herdId) &&
     !data?.individuals?.find((e) => e.is_registered)?.is_registered;
   const canManage = !!(user?.is_manager || user?.is_admin);
+  // #484 (ADR-0020 in gotlandskaninen/stamboken): the parents of a litter with registered rabbits are corrected in
+  // the new Stamboken, and the API answers 410 here. Registered: in the litter's individuals, with or without a
+  // certificate, as the API counts them.
+  const registered = data !== "new" ? data?.individuals ?? [] : [];
+  const parentsDisabled =
+    registered.length > 0 || (!canEditBreeding && !canManage);
   const [herdOptions, setHerdOptions] = React.useState([] as OptionType[]);
   const [formState, setFormState] = React.useState(
     emptyBreeding as ExtendedBreeding
@@ -572,7 +579,17 @@ export function BreedingForm({
             {data == "new" && "Ny "}Parning och Födsel
           </Typography>
           <div className="flexRow">
-            {canEditBreeding ? (
+            {registered.length > 0 ? (
+              <MovedToNewStamboken
+                href={`https://gotlandskaninen.se/stamboken/individ/${encodeURIComponent(
+                  registered[0].number
+                )}`}
+              >
+                {canManage
+                  ? "Kullen har registrerade kaniner, så mor och far rättas nu i nya Stamboken: Rätta nummer, kull eller föräldrar i menyn ⋮ på en av kaninernas sida."
+                  : "Kullen har registrerade kaniner, så mor och far rättas nu av genbanksansvarig i nya Stamboken."}
+              </MovedToNewStamboken>
+            ) : canEditBreeding ? (
               <>
                 Här kan du uppdatera föräldarna för alla individer du ser
                 listade. Ändra här om hela kullen har fel föräldrar{" "}
@@ -704,6 +721,7 @@ export function BreedingForm({
             />
             <Autocomplete
               options={activeFemalesLimited ?? []}
+              disabled={parentsDisabled}
               value={
                 activeFemalesLimited.find(
                   (option: LimitedIndividual) =>
@@ -718,7 +736,7 @@ export function BreedingForm({
                 <TextField
                   {...params}
                   label="Mor"
-                  disabled={!canEditBreeding && !canManage}
+                  disabled={parentsDisabled}
                   className="wideControl"
                   variant={inputVariant}
                   margin="normal"
@@ -738,6 +756,7 @@ export function BreedingForm({
             />
             <Autocomplete
               options={activeMalesLimited ?? []}
+              disabled={parentsDisabled}
               value={
                 activeMalesLimited.find(
                   (option: LimitedIndividual) =>
@@ -751,7 +770,7 @@ export function BreedingForm({
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  disabled={!canEditBreeding && !canManage}
+                  disabled={parentsDisabled}
                   label="Far"
                   className="wideControl"
                   variant={inputVariant}
@@ -868,32 +887,14 @@ export function BreedingForm({
 
           <div className="formBox">
             <div className="flexRow">
-              <Tooltip
-                title={
-                  <React.Fragment>
-                    <Typography>
-                      Om du klickar i denna ruta kommer systemet försöka skapa{" "}
-                      {Math.min(formState?.litter_size6w, 9)} st "tomma"
-                      oregistrerade kaniner. Du måste då lägga till kullarna i
-                      rätt ordning för att systemet ska kunna numrerar dem rätt!{" "}
-                      <p></p>
-                      <b>
-                        OBS max 9 kaniner från en kull Kommer läggas in i
-                        systemet!
-                      </b>
-                    </Typography>
-                  </React.Fragment>
-                }
+              {/* Creating rabbits is closed in the API (POST /api/individual answers 410, #484). */}
+              <MovedToNewStamboken
+                href={`https://gotlandskaninen.se/stamboken/min-besattning?herd=${encodeURIComponent(
+                  herdId ?? ""
+                )}&tab=breeding`}
               >
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Skapa oregistrerade kaniner"
-                  value={formState.createInds ?? null}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setFormField("createInds", e.target.checked);
-                  }}
-                />
-              </Tooltip>
+                Ungar läggs nu till i kullistan i nya Stamboken.
+              </MovedToNewStamboken>
               <Button
                 variant="contained"
                 color="primary"

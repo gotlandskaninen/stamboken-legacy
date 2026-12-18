@@ -193,7 +193,8 @@ export function IndividualEdit({ id }: { id: string | undefined }) {
           ? oldIndividual.number
           : individual?.origin_herd?.herd +
             "-" +
-            oldIndividual.number.split("-")[1];
+            // all after the first hyphen, as the API compares it (#484)
+            oldIndividual.number.substring(oldIndividual.number.indexOf("-") + 1);
       handleUpdateIndividual("number", newNumber);
     }
   }, [individual?.origin_herd?.herd]);

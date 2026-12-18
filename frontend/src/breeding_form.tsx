@@ -429,10 +429,8 @@ export function BreedingForm({
           newIndsNumber
         );
       }
-    } else {
-      userMessage("Något gick fel. Parningen kunde inte uppdateras.", "error");
-      return;
     }
+    // updateBreeding has shown the API's message (#484)
   };
 
   const createEmptyIndividual = async (

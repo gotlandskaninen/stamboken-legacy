@@ -310,10 +310,8 @@ export function IndividualBreedingForm({
       handleBreedingsChanged();
       setHerdChangeListener(herdChangeListener + 1);
       loadData(["genebanks"]);
-    } else {
-      userMessage("Något gick fel. Parningen kunde inte uppdateras.", "error");
-      return;
     }
+    // updateBreeding has shown the API's message (#484)
   };
 
   /**

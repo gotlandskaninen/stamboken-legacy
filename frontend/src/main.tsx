@@ -18,13 +18,14 @@ const Main = (
       <BrowserRouter>
         <WithDataContext>
           <WithUserContext>
-            <WithBreedingContext>
-              <SnackbarProvider maxSnack={3} autoHideDuration={10000}>
-                <WithMessageContext>
+            <SnackbarProvider maxSnack={3} autoHideDuration={10000}>
+              <WithMessageContext>
+                {/* inside the messages, so the API's answers to litter saves are shown (#484) */}
+                <WithBreedingContext>
                   <Navigation />
-                </WithMessageContext>
-              </SnackbarProvider>
-            </WithBreedingContext>
+                </WithBreedingContext>
+              </WithMessageContext>
+            </SnackbarProvider>
           </WithUserContext>
         </WithDataContext>
       </BrowserRouter>

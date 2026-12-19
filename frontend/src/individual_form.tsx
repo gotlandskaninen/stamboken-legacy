@@ -1,7 +1,6 @@
 import React from "react";
 
 import {
-  Button,
   InputAdornment,
   TextField,
   Tooltip,
@@ -16,7 +15,6 @@ import DateFnsUtils from "@date-io/date-fns";
 import sv from "date-fns/locale/sv";
 
 import { useDataContext } from "@app/data_context";
-import InfoOutlinedIcon from "@material-ui/icons/InfoOutlined";
 import {
   dateFormat,
   Genebank,
@@ -28,6 +26,7 @@ import {
 import { useUserContext } from "./user_context";
 import { BreedingDialog } from "./breeding_dialog";
 import { CertAutocomplete } from "./cert_autocomplete";
+import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 
 export enum FormAction {
   AddIndividual = "addIndividual",
@@ -134,7 +133,8 @@ export function IndividualForm({
                         <></>
                       )}
                       {originHerdForm(!canManage, "control controlWidth")}
-                      {indNumberForm(!canManage && individual?.is_registered)}
+                      {/* #484: corrected in the new Stamboken; the API answers 410 */}
+                      {indNumberForm(true)}
                     </div>
                     <div className="flexRow">
                       <CertAutocomplete
@@ -276,39 +276,17 @@ export function IndividualForm({
                       individual={individual}
                       onUpdateIndividual={onUpdateIndividual}
                     />
-                    {!canManage && individual?.is_registered ? (
-                      <div className="controlWidth">
-                        Kan endast ändras av genbanksansvarig!
-                      </div>
-                    ) : (
-                      <div className="flexRow">
-                        <Tooltip
-                          title={
-                            <React.Fragment>
-                              <Typography>
-                                Är datumet fel för hela kullen vänligen ändra i
-                                "Kullar och parningar"
-                              </Typography>
-                            </React.Fragment>
-                          }
-                          placement="right"
-                          arrow
-                        >
-                          <InfoOutlinedIcon />
-                        </Tooltip>
-                        <Button
-                          className="control editButton"
-                          disabled={!canManage && individual?.is_registered}
-                          variant="outlined"
-                          color="primary"
-                          onClick={() => {
-                            setBreedDiOpen(true);
-                          }}
-                        >
-                          Redigera föräldrar
-                        </Button>
-                      </div>
-                    )}
+                    {/* #484 (ADR-0020 in gotlandskaninen/stamboken): number, litter and parents are corrected in
+                        the new Stamboken, and the API answers 410 here. Redigera föräldrar is gone with them. */}
+                    <MovedToNewStamboken
+                      href={`https://gotlandskaninen.se/stamboken/individ/${encodeURIComponent(
+                        individual.number ?? ""
+                      )}`}
+                    >
+                      {canManage
+                        ? "Nummer och kull rättas nu i nya Stamboken: Rätta nummer, kull eller föräldrar i menyn ⋮ på kaninens sida."
+                        : "Nummer och kull rättas nu av genbanksansvarig i nya Stamboken."}
+                    </MovedToNewStamboken>
                   </div>
                 ) : (
                   <></>

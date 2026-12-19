@@ -35,7 +35,7 @@ import { IndividualView } from "@app/individual_view";
 import { HerdView } from "@app/herd_view";
 import { useMessageContext } from "@app/message_context";
 import { useUserContext } from "./user_context";
-import { IndividualAdd } from "./individual_add";
+import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 
 /**
  * Column definition with sorting information. `sortBy` is used to tell the
@@ -610,7 +610,18 @@ export function FilterTable({
                 variant="contained"
                 color="primary"
                 onClick={() =>
-                  popup(<IndividualAdd herdId={id} key={id} />, undefined, true)
+                  // Creating rabbits is closed in the API (POST /api/individual answers 410, #484).
+                  popup(
+                    <MovedToNewStamboken
+                      href={`https://gotlandskaninen.se/stamboken/min-besattning?herd=${encodeURIComponent(
+                        id
+                      )}&tab=breeding`}
+                    >
+                      Kaniner registreras nu i nya Stamboken: Registrera i
+                      kullistan under Kullar och parningar.
+                    </MovedToNewStamboken>,
+                    undefined
+                  )
                 }
               >
                 Lägg till

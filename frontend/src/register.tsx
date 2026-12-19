@@ -6,7 +6,7 @@ import { Button, Paper, makeStyles, CircularProgress } from "@material-ui/core";
 
 import { Link, useRouteMatch, useHistory } from "react-router-dom";
 import { GenebankView } from "@app/genebank_view";
-import { IndividualAdd } from "./individual_add";
+import { MovedToNewStamboken } from "@app/new_stamboken_banner";
 import { useUserContext } from "./user_context";
 
 // Define styles
@@ -65,7 +65,10 @@ export function Register() {
                 );
               })}
           </div>
-          <IndividualAdd genebank={genebank} key={genebank.id} />
+          {/* Creating rabbits is closed in the API (POST /api/individual answers 410, #484). */}
+          <MovedToNewStamboken href="https://gotlandskaninen.se/stamboken/registrera">
+            Kaniner registreras nu i nya Stamboken, under Registrera kanin.
+          </MovedToNewStamboken>
         </Paper>
       ) : user && !user.is_admin && !user.is_manager ? (
         <p>Du har inte rättigheterna att registrera nya kaniner.</p>

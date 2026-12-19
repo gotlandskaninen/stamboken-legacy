@@ -184,10 +184,17 @@ export function IndividualEdit({ id }: { id: string | undefined }) {
       }
     }
   };
+  // A new origin herd puts the stored number under it, as the API takes it; otherwise the stored number goes back
+  // unchanged, since a changed number answers 410 (#484).
   React.useEffect(() => {
-    if (individual?.number && oldIndividual?.origin_herd?.herd) {
+    if (oldIndividual?.number && oldIndividual?.origin_herd?.herd) {
       let newNumber =
-        individual?.origin_herd?.herd + "-" + individual.number.split("-")[1];
+        individual?.origin_herd?.herd == oldIndividual.origin_herd.herd
+          ? oldIndividual.number
+          : individual?.origin_herd?.herd +
+            "-" +
+            // all after the first hyphen, as the API compares it (#484)
+            oldIndividual.number.substring(oldIndividual.number.indexOf("-") + 1);
       handleUpdateIndividual("number", newNumber);
     }
   }, [individual?.origin_herd?.herd]);
